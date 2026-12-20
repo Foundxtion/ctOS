@@ -53,10 +53,18 @@ with lib;
 			token = cfg.token;
 			clusterInit = cfg.headNode;
 			serverAddr = mkIf (!cfg.headNode) cfg.headAddress;
+
+			extraKubeletConfig = {
+				nodeLeaseDurationSeconds = 240;
+				nodeStatusUpdateFrequency = "10s";
+				nodeStatusReportFrequency = "5m";
+			};
+
 			extraFlags = [
 				"--write-kubeconfig-mode 0600"
 				"--disable servicelb"
 				"--disable local-storage"
+				"--kube-controller-manager-arg=node-monitor-grace-period=5m"
 			];
 		};
 
