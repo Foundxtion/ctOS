@@ -40,10 +40,7 @@ Item {
 
     MouseArea {
         anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            root.checked = !root.checked;
-            root.toggled(root.checked);
-        }
+        // The switch shows what its owner says; it only asks for the change.
+        onClicked: root.toggled(!root.checked)
     }
 }

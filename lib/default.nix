@@ -1,8 +1,8 @@
-{config, pkgs, ...}:
+{ config, pkgs, ... }:
 {
-  imports = [
-      ./boot.nix
-      ./users.nix
-      ./location.nix
-  ];
+	imports = [
+		./boot.nix
+		./users.nix
+		./location.nix
+	];
 }

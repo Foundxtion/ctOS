@@ -22,7 +22,6 @@ def parse_file(filepath: str) -> list[Metadata]:
             prefix, suffix = split[0], split[1]
 
             date: str = prefix.strip().split(sep=" ")[0]
-            # print(suffix)
 
             status: str = suffix.strip().split(sep=" ")[0]
             search_ip: list[str] = suffix.strip().split(sep="from ")
@@ -31,7 +30,6 @@ def parse_file(filepath: str) -> list[Metadata]:
                 continue
 
             ip_address: str = search_ip[1].strip().split(sep=" ")[0]
-            # print(ip_address)
             metadatas.append(Metadata(date, status, ip_address))
     return metadatas
 

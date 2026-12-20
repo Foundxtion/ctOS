@@ -1,8 +1,13 @@
-{config, lib, pkgs, ...}:
+{
+	config,
+	lib,
+	pkgs,
+	...
+}:
 with lib;
 {
 	options = {
-		fndx.packages.zsh.enable = mkEnableOption "Zsh";  
+		fndx.packages.zsh.enable = mkEnableOption "Zsh";
 	};
 
 	config = mkIf config.fndx.packages.zsh.enable {
@@ -12,6 +17,6 @@ with lib;
 			enableZshIntegration = true;
 		};
 
-        environment.systemPackages = [ pkgs.eza ];
+		environment.systemPackages = [ pkgs.eza ];
 	};
 }

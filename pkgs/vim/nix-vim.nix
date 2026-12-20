@@ -1,7 +1,12 @@
-{config, lib, pkgs, ...}:
+{
+	config,
+	lib,
+	pkgs,
+	...
+}:
 with lib;
 {
-    options = {
-        fndx.packages.vim.enable = mkEnableOption "Vim";
-    };
+	options = {
+		fndx.packages.vim.enable = mkEnableOption "Vim";
+	};
 }

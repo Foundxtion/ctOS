@@ -1,7 +1,12 @@
-{config, lib, pkgs, ...}:
+{
+	config,
+	lib,
+	pkgs,
+	...
+}:
 with lib;
 {
-    options = {
-        fndx.packages.polybar.enable = mkEnableOption "Polybar";  
-    };
+	options = {
+		fndx.packages.polybar.enable = mkEnableOption "Polybar";
+	};
 }

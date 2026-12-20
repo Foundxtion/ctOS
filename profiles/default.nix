@@ -1,8 +1,8 @@
-{config, pkgs, ...}:
+{ config, pkgs, ... }:
 {
-  imports = [ 
-    ./core.nix
-    ./webServer.nix
-    ./dev.nix
-  ];
+	imports = [
+		./core.nix
+		./webServer.nix
+		./dev.nix
+	];
 }

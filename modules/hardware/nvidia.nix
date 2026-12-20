@@ -1,32 +1,37 @@
-{config, lib, pkgs, ...}:
+{
+	config,
+	lib,
+	pkgs,
+	...
+}:
 with lib;
 {
-    options = {
-        fndx.hardware.nvidia.enable = mkEnableOption "Nvidia GPU support";
-    };
+	options = {
+		fndx.hardware.nvidia.enable = mkEnableOption "Nvidia GPU support";
+	};
 
-    config = mkIf config.fndx.hardware.nvidia.enable {
-        hardware.graphics = {
-            enable = true;
-        };
+	config = mkIf config.fndx.hardware.nvidia.enable {
+		hardware.graphics = {
+			enable = true;
+		};
 
-        services.xserver.videoDrivers = [ "nvidia" ];
+		services.xserver.videoDrivers = [ "nvidia" ];
 
-        hardware.nvidia = {
-            powerManagement.enable = false;
-            modesetting.enable = true;
-            open = false;
+		hardware.nvidia = {
+			powerManagement.enable = false;
+			modesetting.enable = true;
+			open = false;
 
-            nvidiaPersistenced =  true;
+			nvidiaPersistenced = true;
 
-            nvidiaSettings = true;
-            package = config.boot.kernelPackages.nvidiaPackages.stable;
-        };
+			nvidiaSettings = true;
+			package = config.boot.kernelPackages.nvidiaPackages.stable;
+		};
 
-       # boot.kernelModules = [ "nvidia_uvm" ];
+		# boot.kernelModules = [ "nvidia_uvm" ];
 
-        environment.systemPackages = with pkgs; [
-            nvtopPackages.nvidia
-        ];
-    };
+		environment.systemPackages = with pkgs; [
+			nvtopPackages.nvidia
+		];
+	};
 }

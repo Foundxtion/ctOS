@@ -1,20 +1,25 @@
-{config, lib, pkgs, ...}:
+{
+	config,
+	lib,
+	pkgs,
+	...
+}:
 with lib;
 {
-    options = {
-        fndx.hardware.amd.enable = mkEnableOption "AMD GPU support";
-    };
+	options = {
+		fndx.hardware.amd.enable = mkEnableOption "AMD GPU support";
+	};
 
-    config = mkIf config.fndx.hardware.amd.enable {
-       boot.kernelModules = ["amdgpu"]; 
-       services.xserver.videoDrivers = [ "amdgpu" ];
+	config = mkIf config.fndx.hardware.amd.enable {
+		boot.kernelModules = [ "amdgpu" ];
+		services.xserver.videoDrivers = [ "amdgpu" ];
 
-       hardware.graphics = {
-           enable = true;
-       };
+		hardware.graphics = {
+			enable = true;
+		};
 
-       environment.systemPackages = with pkgs; [
-           nvtopPackages.amd
-       ];
-    };
+		environment.systemPackages = with pkgs; [
+			nvtopPackages.amd
+		];
+	};
 }

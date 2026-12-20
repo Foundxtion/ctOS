@@ -1,11 +1,11 @@
-{config, pkgs, ...}:
+{ config, pkgs, ... }:
 {
-  imports = [
-      ./lib
-      ./modules
-      ./pkgs
-      ./profiles
-      ./settings.nix
-      ./hardware-configuration.nix
-  ];
+	imports = [
+		./lib
+		./modules
+		./pkgs
+		./profiles
+		./settings.nix
+		./hardware-configuration.nix
+	];
 }

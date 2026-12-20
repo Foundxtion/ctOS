@@ -90,6 +90,11 @@ Singleton {
         setVolumePercent(volumePercent + deltaPercent);
     }
 
+    // One key press: a sixteenth of the range, landing on the grid (OSD-6).
+    function step(direction: int): void {
+        setVolume((Math.round(volume * 16) + direction) / 16);
+    }
+
     function setDefaultOutput(node: PwNode): void {
         Pipewire.preferredDefaultAudioSink = node;
     }

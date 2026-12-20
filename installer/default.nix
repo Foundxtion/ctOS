@@ -1,33 +1,38 @@
-{ config, lib, pkgs, ...}:
 {
-    imports = [
-        # Standard minimal nix installer
-        <nixpkgs/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix>
+	config,
+	lib,
+	pkgs,
+	...
+}:
+{
+	imports = [
+		# Standard minimal nix installer
+		<nixpkgs/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix>
 
-        # Provide a copy of the NixOS channel as described in the wiki:
-        # https://nixos.wiki/wiki/Creating_a_NixOS_live_CD
+		# Provide a copy of the NixOS channel as described in the wiki:
+		# https://nixos.wiki/wiki/Creating_a_NixOS_live_CD
 
-        # Installer imports
-        ./installation.nix
-        ./ssh.nix
-        # Core imports
-        ../modules
-        ../pkgs
-    ];
+		# Installer imports
+		./installation.nix
+		./ssh.nix
+		# Core imports
+		../modules
+		../pkgs
+	];
 
-    environment.systemPackages = with pkgs; [
-        vim
-        git
-        lsof
-        htop        
-    ];
+	environment.systemPackages = with pkgs; [
+		vim
+		git
+		lsof
+		htop
+	];
 
-    fndx.networking.hostName = "fndx-installer";
+	fndx.networking.hostName = "fndx-installer";
 
-    environment.etc = {
-        "settings.nix" = {
-            source = ../settings.nix;
-            mode = "0600";
-        };
-    };
+	environment.etc = {
+		"settings.nix" = {
+			source = ../settings.nix;
+			mode = "0600";
+		};
+	};
 }

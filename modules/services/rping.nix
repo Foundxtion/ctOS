@@ -1,11 +1,16 @@
-{config, lib, pkgs, ...}:
+{
+	config,
+	lib,
+	pkgs,
+	...
+}:
 let
-  cfg = config.fndx.services.rping;
+	cfg = config.fndx.services.rping;
 in
 with lib;
 {
-    options = {
-        fndx.services.rping = {
+	options = {
+		fndx.services.rping = {
 			server = {
 				enable = mkEnableOption "Rping server for ctOS";
 				keytabPath = mkOption {
@@ -35,32 +40,30 @@ with lib;
 					description = mdDoc "The principal to use from the keytab.";
 				};
 			};
-        };
-    };
+		};
+	};
 
 	config = mkIf (cfg.server.enable || cfg.client.enable) (
 		let
-			exe = pkgs.callPackage ../../pkgs/rping {};
+			exe = pkgs.callPackage ../../pkgs/rping { };
 		in
 		{
 			environment.systemPackages = [ exe ];
 			systemd.tmpfiles.rules = [ "d /var/lib/rping 0750 root root - -" ];
 
-
 			systemd.services."rping-server" = mkIf cfg.server.enable {
-				description = "A dynamic reverse DNS server for keeping tracks of multiple machines IPs."; 
+				description = "A dynamic reverse DNS server for keeping tracks of multiple machines IPs.";
 				after = [ "network-online.target" ];
 				requires = [ "network-online.target" ];
 				wantedBy = [ "multi-user.target" ];
-
 
 				path = [ exe ];
 
 				environment = {
 					KRB5_KTNAME = "${toString cfg.server.keytabPath}";
 				};
-				
-				serviceConfig = { 
+
+				serviceConfig = {
 					Type = "simple";
 					ExecStart = "${exe}/bin/rping serve --principal ${cfg.server.principal}";
 					WorkingDirectory = "/var/lib/rping";
@@ -71,28 +74,29 @@ with lib;
 				let
 					realm = lib.elemAt (lib.splitString "@" cfg.client.principal) 1;
 					client_exe = pkgs.writeShellScriptBin "execute-rping.sh" ''
-						echo "Claiming TGT from principal" &&
-						${pkgs.krb5}/bin/kinit -kt ${toString cfg.client.keytabPath} ${cfg.client.principal}
-						echo "Executing rping send"
-						${exe}/bin/rping send --url ${cfg.client.uri} --realm ${realm}
-					'';
+            						echo "Claiming TGT from principal" &&
+            						${pkgs.krb5}/bin/kinit -kt ${toString cfg.client.keytabPath} ${cfg.client.principal}
+            						echo "Executing rping send"
+            						${exe}/bin/rping send --url ${cfg.client.uri} --realm ${realm}
+            					'';
 				in
 				{
-				description = "A trigger for the rping client to notify the IP of your machine to an rping server";
-				after = [ "network-online.target" ];
-				requires = [ "network-online.target" ];
+					description = "A trigger for the rping client to notify the IP of your machine to an rping server";
+					after = [ "network-online.target" ];
+					requires = [ "network-online.target" ];
 
-				path = [ client_exe ];
+					path = [ client_exe ];
 
-				environment = {
-					KRB5CCNAME = "/tmp/rping.cache";
-				};
+					environment = {
+						KRB5CCNAME = "/tmp/rping.cache";
+					};
 
-				serviceConfig = {
-					Type = "oneshot";
-					ExecStart = "${client_exe}/bin/execute-rping.sh";
-				};
-			});
+					serviceConfig = {
+						Type = "oneshot";
+						ExecStart = "${client_exe}/bin/execute-rping.sh";
+					};
+				}
+			);
 
 			systemd.timers."rping-client" = mkIf cfg.client.enable {
 				description = "Run rping-client.service every 5 minutes";

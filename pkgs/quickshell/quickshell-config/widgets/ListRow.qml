@@ -90,7 +90,6 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         enabled: root.interactive
-        cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
     }
 }
