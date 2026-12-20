@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=ctOS
+Description=The ctOS login window, after macOS's
+Author=Foundxtion
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/Foundxtion/ctos
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=ctos
+Theme-API=2.0
+QtVersion=6

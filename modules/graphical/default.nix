@@ -6,20 +6,6 @@
 }:
 let
 	cfg = config.fndx.graphical;
-	# Chili imports QtQuick Controls 1 and QtGraphicalEffects, both Qt 5 APIs.
-	# nixpkgs 26.05 no longer exposes libsForQt5.sddm, so use the upstream
-	# overridable derivation with a consistent Qt 5 build and wrapper.
-	chiliSddm = pkgs.kdePackages.sddm.override {
-		sddm-unwrapped = pkgs.kdePackages.sddm.unwrapped.override {
-			inherit (pkgs.libsForQt5)
-				qtbase
-				qtdeclarative
-				qttools
-				qtquickcontrols2
-				;
-		};
-		wrapQtAppsHook = pkgs.libsForQt5.wrapQtAppsHook;
-	};
 in
 with lib;
 {
@@ -38,6 +24,17 @@ with lib;
 				default = ../../wallpapers/macos-1.jpg;
 
 				description = mdDoc "ctOS login background for graphical interface";
+			};
+			loginPicture = mkOption {
+				default = null;
+				example = literalExpression "./me.jpg";
+				type = types.nullOr types.path;
+				description = mdDoc ''
+          Account picture of the ctOS user (fndx.user.name) on the login
+          window. Null shows the picture the account already has, or a
+          grey silhouette. It takes precedence over ~/.face.icon and
+          AccountsService pictures.
+        '';
 			};
 			hidpi = mkOption {
 				default = false;
@@ -72,15 +69,13 @@ with lib;
 			sddm = {
 				theme = mkOption {
 					type = types.str;
-					default = "chili";
+					default = "ctos";
 					description = mdDoc "Theme directory name inside the SDDM theme package.";
 				};
 				themePackage = mkOption {
 					type = types.package;
-					default = import ./sddm/chili.nix {
-						inherit pkgs;
-						background = cfg.loginBackground;
-					};
+					# The ctOS login window: Qt 6 QML modelled on macOS's.
+					default = pkgs.callPackage ./sddm/macos.nix { background = cfg.loginBackground; };
 					description = mdDoc "SDDM theme package. Match SDDM's Qt version to the theme's dependencies.";
 				};
 			};
@@ -131,24 +126,39 @@ with lib;
 				defaultSession = mkDefault (if config.fndx.packages.hyprland.enable then "hyprland" else "none+i3");
 				sddm = {
 					enable = true;
-					package = mkDefault chiliSddm;
+					package = mkDefault pkgs.kdePackages.sddm;
 					wayland.enable = mkDefault false;
 					theme = mkDefault "${cfg.sddm.themePackage}/share/sddm/themes/${cfg.sddm.theme}";
-					extraPackages = mkDefault [
-						pkgs.libsForQt5.qtgraphicaleffects.out
-						pkgs.libsForQt5.qtquickcontrols.out
-						pkgs.libsForQt5.qtvirtualkeyboard.out
-					];
-					settings.Theme = {
-						CursorTheme = mkDefault cfg.cursor.name;
-						CursorSize = mkDefault cfg.cursor.size;
+					# The theme's glyphs are SVG.
+					extraPackages = mkDefault [ pkgs.kdePackages.qtsvg ];
+					settings = {
+						# The greeter reads the battery and Wi-Fi state from sysfs.
+						General.GreeterEnvironment = mkDefault (
+							concatStringsSep "," (
+								optional (
+									config.services.displayManager.sddm.wayland.enable
+									&& config.services.displayManager.sddm.wayland.compositor == "kwin"
+								) "QT_WAYLAND_SHELL_INTEGRATION=layer-shell"
+								++ [ "QML_XHR_ALLOW_FILE_READ=1" ]
+							)
+						);
+						Theme = {
+							CursorTheme = mkDefault cfg.cursor.name;
+							CursorSize = mkDefault cfg.cursor.size;
+						};
 					};
 				};
 			};
 			environment.systemPackages = [
 				cfg.sddm.themePackage
 				cfg.cursor.package
-			];
+			]
+			# SDDM looks for <user>.face.icon in share/sddm/faces before anything else.
+			++ optional (cfg.loginPicture != null) (
+				pkgs.runCommand "ctos-login-picture" { } ''
+          install -Dm444 "${cfg.loginPicture}" "$out/share/sddm/faces/${config.fndx.user.name}.face.icon"
+        ''
+			);
 			home-manager.sharedModules = [
 				{
 					home.pointerCursor = {
