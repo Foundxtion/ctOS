@@ -64,9 +64,24 @@ with lib;
 				"--write-kubeconfig-mode 0600"
 				"--disable servicelb"
 				"--disable local-storage"
+
 				"--kube-controller-manager-arg=node-monitor-grace-period=5m"
+				"--kube-controller-manager-arg=leader-elect-lease-duration=30s"
+				"--kube-controller-manager-arg=leader-elect-renew-deadline=20s"
+				"--kube-controller-manager-arg=leader-elect-retry-period=5s"
+
+				"--kube-scheduler-arg=leader-elect-lease-duration=30s"
+				"--kube-scheduler-arg=leader-elect-renew-deadline=20s"
+				"--kube-scheduler-arg=leader-elect-retry-period=5s"
+
+				"--kube-cloud-controller-manager-arg=leader-elect-lease-duration=30s"
+				"--kube-cloud-controller-manager-arg=leader-elect-renew-deadline=20s"
+				"--kube-cloud-controller-manager-arg=leader-elect-retry-period=5s"
 			];
 		};
+
+		# Wrangler manages the internal k3s and k3s-etcd elections.
+		systemd.services.k3s.environment.CATTLE_ELECTION_RETRY_PERIOD = "5s";
 
 		# for longhorn
 		systemd.tmpfiles.rules = [
