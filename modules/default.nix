@@ -1,12 +1,12 @@
-{config, pkgs, ...}:
+{ config, pkgs, ... }:
 {
-    imports = [
-        ./graphical
-        ./hardware
-        ./home-manager
-        ./netauth
-        ./networking
-        ./nix
-        ./services
-    ];
+	imports = [
+		./graphical
+		./hardware
+		./home-manager
+		./netauth
+		./networking
+		./nix
+		./services
+	];
 }

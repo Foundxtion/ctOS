@@ -1,7 +1,12 @@
-{config, lib, pkgs, ...}:
+{
+	config,
+	lib,
+	pkgs,
+	...
+}:
 with lib;
 {
-    options = {
-        fndx.packages.discord.enable = mkEnableOption "Discord for ctOS";
-    };
+	options = {
+		fndx.packages.discord.enable = mkEnableOption "Discord for ctOS";
+	};
 }

@@ -1,12 +1,12 @@
-{config, pkgs, ...}:
+{ config, pkgs, ... }:
 {
-  imports = [
-      ./amd.nix
-      ./bluetooth.nix
-      ./nvidia.nix
-      ./pipewire.nix
-      ./pulseaudio.nix
-      ./touchpad.nix
-      ./vm.nix
-  ];
+	imports = [
+		./amd.nix
+		./bluetooth.nix
+		./nvidia.nix
+		./pipewire.nix
+		./pulseaudio.nix
+		./touchpad.nix
+		./vm.nix
+	];
 }

@@ -18,5 +18,4 @@ def parse_file(timestamp: str, message: str) -> Metadata | None:
         return None
 
     ip_address: str = search_ip[1].strip().split(sep=" ")[0]
-    # print(ip_address)
     return Metadata(timestamp, status, ip_address)

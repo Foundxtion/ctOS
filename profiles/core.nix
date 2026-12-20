@@ -1,6 +1,6 @@
-{config, pkgs, ...}:
+{ config, pkgs, ... }:
 {
-    environment.systemPackages = with pkgs; [
+	environment.systemPackages = with pkgs; [
 		ncdu
 		git
 		htop
@@ -15,9 +15,11 @@
 		jq
 		autojump
 		glow # markdown terminal rendering
-    ];
+	];
 
-    fndx.packages.vim.enable = true;
-    fndx.packages.zsh.enable = true;
-	fndx.packages.lix.enable = true;
+	fndx.packages = {
+		vim.enable = true;
+		zsh.enable = true;
+		lix.enable = true;
+	};
 }

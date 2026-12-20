@@ -1,4 +1,6 @@
-{ pkgs ? import <nixpkgs> {} }:
+{
+	pkgs ? import <nixpkgs> { },
+}:
 let
 	repo = builtins.fetchGit {
 		url = "https://github.com/Foundxtion/rping";
