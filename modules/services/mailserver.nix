@@ -13,7 +13,7 @@ with lib;
 		# Importing nixos mailserver
 		(fetchTarball {
 			url = "https://gitlab.com/simple-nixos-mailserver/nixos-mailserver/-/archive/nixos-26.11/nixos-mailserver-nixos-26.11.tar.gz";
-			sha256 = "y7RI2HGko8ykQaJ/Fi4Mq0oFmgjFhCu/3RrwWyIUM/0=";
+			sha256 = "jdTfZKcLgeGhP8NrWz967x0cJQwiHUkpcLQPB7lY/rY=";
 		})
 	];
 	options = {
