@@ -1,11 +1,26 @@
+import QtQuick
 import Quickshell
 
-import "root:/modules"
+import "root:/services"
+import "root:/modules/bar"
+import "root:/modules/osd"
+import "root:/modules/notifications"
+import "root:/modules/alerts"
 
-// Entry point. Quickshell looks for shell.qml in the folder you point it
-// at (or ~/.config/quickshell/<name>/shell.qml) — everything else is
-// pulled in from here via root:/ imports, so this file stays tiny.
+// Composition root: SPEC.md section 14.
 ShellRoot {
     Bar {}
-    OsdOverlay {}
+    Banners {}
+    Osd {}
+    ScreenshotThumbnail {}
+    AlertOverlay {}
+    Sheets {}
+    Ipc {}
+
+    // Singletons start when first used; these must be listening from the
+    // start (the sound directory listed, the battery's state known).
+    Component.onCompleted: {
+        Sounds.files;
+        Battery.ready;
+    }
 }

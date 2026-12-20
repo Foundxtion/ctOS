@@ -2,24 +2,19 @@ import QtQuick
 
 import "root:/config"
 
-// The round icon well that sits at the left of every Control Center list
-// row. Filled with the system accent when whatever it represents is
-// active — a connected network, a paired headset, the selected output —
-// and a neutral translucent grey otherwise.
+// The round well a row's glyph sits in; filled with the accent when the row's
+// thing is on or connected.
 Rectangle {
     id: root
 
     property bool highlighted: false
-    property color idleColor: Appearance.circleIdle
-    property real diameter: Appearance.circleSize
-
+    property real diameter: Appearance.toggleSize
     default property alias content: slot.data
 
     implicitWidth: diameter
     implicitHeight: diameter
     radius: width / 2
-    color: highlighted ? Appearance.accent : idleColor
-
+    color: highlighted ? Appearance.accent : Appearance.toggleIdle
     Behavior on color {
         ColorAnimation { duration: Appearance.animNormal }
     }

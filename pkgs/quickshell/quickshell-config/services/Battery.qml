@@ -1,6 +1,9 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Services.UPower
+import QtQuick
+
+import "root:/services"
 
 // Thin wrapper around UPower's aggregate display device.
 Singleton {
@@ -20,6 +23,40 @@ Singleton {
     readonly property bool fullyCharged: ready && device.state === UPowerDeviceState.FullyCharged
     readonly property bool discharging: ready && device.state === UPowerDeviceState.Discharging
     readonly property bool isLow: ready && !charging && percentInt <= 20
+
+    // Taking a charge, waiting to, or full: what follows a power adapter
+    // being connected.
+    readonly property bool onMains: ready && (device.state === UPowerDeviceState.Charging
+                                              || device.state === UPowerDeviceState.PendingCharge
+                                              || device.state === UPowerDeviceState.FullyCharged)
+
+    // SND-1: the chime for a power adapter being connected. It follows the
+    // battery's own state rather than the line-power flag: the battery can
+    // take a few seconds after the plug to report that it charges, and the
+    // chime belongs to that moment. Discharging arms it again. Nothing plays
+    // for the state found at start.
+    property bool settled: false
+    property bool chimed: true
+    Timer {
+        interval: 3000
+        running: true
+        onTriggered: {
+            root.chimed = !root.discharging;
+            root.settled = true;
+        }
+    }
+    onOnMainsChanged: powerChanged()
+    onDischargingChanged: powerChanged()
+    function powerChanged(): void {
+        if (!settled)
+            return;
+        if (discharging)
+            chimed = false;
+        else if (onMains && !chimed) {
+            chimed = true;
+            Sounds.play("power-connect");
+        }
+    }
 
     // Seconds; 0 when not applicable.
     readonly property int timeToEmpty: ready ? device.timeToEmpty : 0

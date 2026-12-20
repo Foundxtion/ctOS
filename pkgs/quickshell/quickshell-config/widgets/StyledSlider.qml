@@ -13,7 +13,7 @@ Item {
     property real from: 0
     property real to: 100
     property real value: 0
-    property real thickness: 26
+    property real thickness: 22
     property color fillColor: Appearance.sliderFill
     property color trackColor: Appearance.sliderTrack
     property bool enabled: true
@@ -66,7 +66,6 @@ Item {
         anchors.fill: parent
         enabled: root.enabled
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
 
         function setFromX(px: real): void {
             const r = Math.max(0, Math.min(1, px / width));
@@ -77,5 +76,11 @@ Item {
 
         onPressed: (mouseEv) => setFromX(mouseEv.x)
         onPositionChanged: (mouseEv) => { if (pressed) setFromX(mouseEv.x); }
+        // CC-7: the wheel moves it by 5 %.
+        onWheel: event => {
+            const v = Math.max(root.from, Math.min(root.to, root.value + (event.angleDelta.y > 0 ? 1 : -1) * (root.to - root.from) * 0.05));
+            root.value = v;
+            root.moved(v);
+        }
     }
 }
